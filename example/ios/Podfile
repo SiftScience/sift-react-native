@@ -25,7 +25,7 @@ target 'SiftReactNativeExample' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  pod 'Sift', '>= 2.2.7'
+  pod 'Sift', :git => 'https://github.com/SiftScience/sift-ios.git', :tag => 'v2.2.8'
 
   post_install do |installer|
     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
@@ -35,6 +35,17 @@ target 'SiftReactNativeExample' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # fmt 11.0.2 hits consteval errors with the Xcode 27 clang; turn consteval off
+    fmt_base = File.join(installer.sandbox.root, 'fmt', 'include', 'fmt', 'base.h')
+    if File.exist?(fmt_base)
+      source = File.read(fmt_base)
+      patched = source.gsub('#  define FMT_USE_CONSTEVAL 1', '#  define FMT_USE_CONSTEVAL 0')
+      if patched != source
+        File.chmod(0644, fmt_base)
+        File.write(fmt_base, patched)
+      end
+    end
 
     # Configure modules for different targets
     installer.pods_project.targets.each do |target|
