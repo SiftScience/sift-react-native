@@ -15,18 +15,18 @@ React Native wrapper for Sift [iOS](https://github.com/SiftScience/sift-ios) and
 ## Requirements
 
 - **Node.js**: 22.0.0 or higher
-- **React Native**: 0.60.0 or higher
-- **React**: 16.8.0 or higher
+- **React Native**: 0.76 or higher. 0.74 and 0.75 may work but are not tested
+- **React**: 18.2.0 or higher
 
 ### iOS
-- **iOS**: 13.4 or higher
+- **iOS**: 15.0 or higher
 - **CocoaPods**: Latest version recommended
-- **Sift iOS SDK**: 2.2.7 or higher, which has the manual screen label API required by `setPageName`. Sift iOS SDK 2.2.8, needed for Xcode 27 or newer, requires an iOS deployment target of 15.0 or higher
+- **Sift iOS SDK**: included in the package (2.2.8), no separate install
 
 ### Android
 - **Sift Android SDK**: 1.4.0 or higher, which has the manual screen name API required by `setPageName`
 - **Android SDK**: API level 24 (Android 7.0) or higher
-- **Kotlin**: 1.6.0 or higher
+- **Kotlin**: 1.9.24 or higher
 - **Java**: 8 or higher
 
 ## Installation
@@ -41,27 +41,27 @@ yarn add sift-react-native
 
 ### iOS Setup
 
-**Xcode 27 or newer.** Add the Sift pod from its git tag to your `ios/Podfile`:
-
-```ruby
-pod 'Sift', :git => 'https://github.com/SiftScience/sift-ios.git', :tag => 'v2.2.8'
-```
-
-The CocoaPods trunk is read-only and stops at Sift 2.2.7, which does not build with Xcode 27. The git tag install takes the SDK straight from the sift-ios repository and does not use trunk. To upgrade later, change the tag and run `pod install`.
-
-**Older Xcode.** Add the Sift pod from trunk, which resolves to 2.2.7:
-
-```ruby
-pod 'Sift', '>= 2.2.7'
-```
-
-Then install CocoaPods dependencies:
+No extra step. The package includes the Sift iOS SDK and compiles it as part of the `SiftReactNative` pod, so it works with and without `use_frameworks!`. Install the CocoaPods dependencies:
 
 ```bash
 cd ios
 pod install
 cd ..
 ```
+
+#### Upgrading from 1.x
+
+Remove the `pod 'Sift'` line from your `ios/Podfile`, make sure the iOS deployment target is 15.0 or higher, and run `pod install`. If the line stays, the build fails at link time with `duplicate symbol '_OBJC_CLASS_$_Sift'` errors, because the SDK is then linked twice.
+
+#### Staying on 1.x
+
+Version 1.x does not include the Sift iOS SDK; add the Sift pod to your `ios/Podfile` yourself. On Xcode 27 or newer, install it from its git tag:
+
+```ruby
+pod 'Sift', :git => 'https://github.com/SiftScience/sift-ios.git', :tag => 'v2.2.8'
+```
+
+The CocoaPods trunk is read-only and stops at Sift 2.2.7, which does not build with Xcode 27. The git tag install takes the SDK straight from the sift-ios repository and does not use trunk; Sift 2.2.8 needs an iOS deployment target of 15.0 or higher. On older Xcode, `pod 'Sift', '>= 2.2.7'` resolves to 2.2.7 from trunk.
 
 ### Android Setup
 
