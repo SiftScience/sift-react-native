@@ -2340,7 +2340,6 @@ PODS:
     - React-perflogger (= 0.81.1)
     - React-utils (= 0.81.1)
     - SocketRocket
-  - Sift (2.2.8)
   - SiftReactNative (1.0.1):
     - boost
     - DoubleConversion
@@ -2367,7 +2366,6 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - Sift (>= 2.2.7)
     - SocketRocket
     - Yoga
   - SocketRocket (0.7.1)
@@ -2446,7 +2444,6 @@ DEPENDENCIES:
   - ReactAppDependencyProvider (from `build/generated/ios`)
   - ReactCodegen (from `build/generated/ios`)
   - ReactCommon/turbomodule/core (from `../node_modules/react-native/ReactCommon`)
-  - Sift (from `https://github.com/SiftScience/sift-ios.git`, tag `v2.2.8`)
   - SiftReactNative (from `../..`)
   - SocketRocket (~> 0.7.1)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
@@ -2599,18 +2596,10 @@ EXTERNAL SOURCES:
     :path: build/generated/ios
   ReactCommon:
     :path: "../node_modules/react-native/ReactCommon"
-  Sift:
-    :git: https://github.com/SiftScience/sift-ios.git
-    :tag: v2.2.8
   SiftReactNative:
     :path: "../.."
   Yoga:
     :path: "../node_modules/react-native/ReactCommon/yoga"
-
-CHECKOUT OPTIONS:
-  Sift:
-    :git: https://github.com/SiftScience/sift-ios.git
-    :tag: v2.2.8
 
 SPEC CHECKSUMS:
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
@@ -2684,11 +2673,10 @@ SPEC CHECKSUMS:
   ReactAppDependencyProvider: 448b422f8af1dedf81374eacc90a15439a0ed7f5
   ReactCodegen: 1a719b0971dbe5d6a2f9b43e8cc9f3fea6015d55
   ReactCommon: e897f9a1b4afab370cfefaaf5fb3c80371bc3937
-  Sift: 48f8a32228e636fffc9376c7dbd1b36e2c77c84c
-  SiftReactNative: d61561c3b4e41af529248bc0f98aeb03c4100b24
+  SiftReactNative: 0deb558093af30d4dc44859b9eb96ac96ed942bb
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: 11c9686a21e2cd82a094a723649d9f4507200fb0
 
-PODFILE CHECKSUM: b87f72595a01ca00ca6066b835f9b3b63b4a4117
+PODFILE CHECKSUM: ccf5114333287bdbfb11914da1fd9a052fc4840a
 
 COCOAPODS: 1.15.2
