@@ -21,7 +21,7 @@ React Native wrapper for Sift [iOS](https://github.com/SiftScience/sift-ios) and
 ### iOS
 - **iOS**: 13.4 or higher
 - **CocoaPods**: Latest version recommended
-- **Sift iOS SDK**: 2.2.7 or higher, which has the manual screen label API required by `setPageName`
+- **Sift iOS SDK**: 2.2.7 or higher, which has the manual screen label API required by `setPageName`. Sift iOS SDK 2.2.8, needed for Xcode 27 or newer, requires an iOS deployment target of 15.0 or higher
 
 ### Android
 - **Sift Android SDK**: 1.4.0 or higher, which has the manual screen name API required by `setPageName`
@@ -41,7 +41,15 @@ yarn add sift-react-native
 
 ### iOS Setup
 
-Add the Sift pod to your `ios/Podfile`:
+**Xcode 27 or newer.** Add the Sift pod from its git tag to your `ios/Podfile`:
+
+```ruby
+pod 'Sift', :git => 'https://github.com/SiftScience/sift-ios.git', :tag => 'v2.2.8'
+```
+
+The CocoaPods trunk is read-only and stops at Sift 2.2.7, which does not build with Xcode 27. The git tag install takes the SDK straight from the sift-ios repository and does not use trunk. To upgrade later, change the tag and run `pod install`.
+
+**Older Xcode.** Add the Sift pod from trunk, which resolves to 2.2.7:
 
 ```ruby
 pod 'Sift', '>= 2.2.7'
