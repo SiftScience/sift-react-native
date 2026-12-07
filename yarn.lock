@@ -11053,10 +11053,11 @@ __metadata:
     react-native-builder-bob: ^0.40.13
     react-native-monorepo-config: ^0.1.9
     react-native-safe-area-context: ^5.5.2
+    sift-react-native: "*"
   languageName: unknown
   linkType: soft
 
-"sift-react-native@workspace:.":
+"sift-react-native@*, sift-react-native@workspace:.":
   version: 0.0.0-use.local
   resolution: "sift-react-native@workspace:."
   dependencies:
