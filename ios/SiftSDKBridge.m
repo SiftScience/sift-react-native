@@ -1,5 +1,5 @@
 #import "SiftSDKBridge.h"
-#import <Sift/Sift.h>
+#import "vendor/sift-ios/Sift/Sift.h"
 
 void SiftSDKConfigure(NSString *accountId, NSString *beaconKey,
                       BOOL disallowCollectingLocationData, NSString *serverUrlFormat) {
