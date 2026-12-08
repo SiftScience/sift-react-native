@@ -73,6 +73,7 @@ No additional setup required. The Android SDK will be automatically linked.
 
 ```typescript
 import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import SiftReactNative from 'sift-react-native';
 
 const App = () => {
@@ -82,7 +83,9 @@ const App = () => {
       'your-account-id',
       'your-beacon-key',
       false, // Allow location collection
-      'https://api3.siftscience.com/v3/accounts/%s/mobile_events'
+      Platform.OS === 'ios'
+        ? 'https://api3.siftscience.com/v3/accounts/%@/mobile_events'
+        : 'https://api3.siftscience.com/v3/accounts/%s/mobile_events'
     );
   }, []);
 
@@ -115,7 +118,7 @@ Initializes the Sift SDK with your credentials.
 - `accountId` (string): Your Sift account ID
 - `beaconKey` (string): Your Sift beacon key
 - `disallowLocationCollection` (boolean): Set to `true` to disable location collection
-- `serverUrlFormat` (string): Server URL format (default: `'https://api3.siftscience.com/v3/accounts/%s/mobile_events'`)
+- `serverUrlFormat` (string): Server URL format with a placeholder for the account ID. The placeholder differs by platform: `%@` on iOS, `%s` on Android, for example `'https://api3.siftscience.com/v3/accounts/%@/mobile_events'` on iOS. With `%s` on iOS the account ID in the URL is garbled. Pass an empty string to use the SDK's default URL
 
 ### setUserId(userId)
 
@@ -130,7 +133,7 @@ Clears the current user ID. Call this when a user logs out.
 
 ### upload()
 
-Manually uploads collected data to Sift. The SDK automatically uploads data periodically, but you can call this method to force an immediate upload.
+Asks the SDK to send collected data. It does not force an immediate upload. On iOS each queue is sent only when its upload policy allows it, for example app state events when more than 60 seconds have passed since that queue's last upload or more than 32 events are queued. On Android the call requests a collection, which is uploaded on the SDK's normal schedule. The SDK also uploads periodically on its own.
 
 ### setPageName(pageName)
 
