@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Copies the Sift iOS SDK sources into ios/vendor/sift-ios.
 #
-# The pinned version lives in ios/vendor/sift-ios/VERSION (a sift-ios git tag).
+# The pinned version lives in ios/vendor/sift-ios/VERSION (a sift-ios git tag)
+# and, without the leading v, in the sift-ios dependency of Package.swift.
 # To bump the SDK, run:  scripts/vendor-sift-ios.sh v2.2.9
 # Without an argument the script re-vendors the tag already in VERSION.
 set -euo pipefail
@@ -26,5 +27,11 @@ if [ -d "$TMP/sift-ios/Sift/Vendor" ]; then
 fi
 cp "$TMP/sift-ios/LICENSE" "$TMP/sift-ios/PrivacyInfo.xcprivacy" "$DEST/"
 echo "$TAG" > "$DEST/VERSION"
+
+# Swift Package Manager builds depend on the same sift-ios release.
+sed -i.bak -E "s#(sift-ios\.git\", exact: \")[0-9.]+#\1${TAG#v}#" "$ROOT/Package.swift"
+rm "$ROOT/Package.swift.bak"
+grep -q "sift-ios.git\", exact: \"${TAG#v}\"" "$ROOT/Package.swift" \
+  || { echo "Could not set sift-ios ${TAG#v} in Package.swift" >&2; exit 1; }
 
 echo "Vendored sift-ios $TAG into ios/vendor/sift-ios"
