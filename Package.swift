@@ -12,6 +12,8 @@ import PackageDescription
 //
 // The Sift iOS SDK comes from its own package. Keep the version equal to
 // ios/vendor/sift-ios/VERSION; scripts/vendor-sift-ios.sh bumps both.
+//
+// The package name, the product name and package.json swiftpmConfig.name must stay equal.
 
 let package = Package(
     name: "SiftReactNative",
@@ -42,8 +44,13 @@ let package = Package(
             exclude: ["vendor"],
             // sift-ios 2.2.8 declares its privacy manifest outside its target
             // directory, so SwiftPM drops it; ship the vendored copy instead.
+            // TODO: drop this copy once the pinned sift-ios release ships its own
+            // manifest under SwiftPM, or apps carry two identical Sift manifests.
             resources: [.copy("vendor/sift-ios/PrivacyInfo.xcprivacy")],
-            publicHeadersPath: ".",
+            // No public headers: React Native finds the module by class name.
+            // ios/include (must exist) holds no headers, so the generated module map
+            // does not cover ios/, the vendored Sift.h or the codegen headers.
+            publicHeadersPath: "include",
             cSettings: [
                 .define("RCT_NEW_ARCH_ENABLED")
             ],

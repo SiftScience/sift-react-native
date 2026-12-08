@@ -17,6 +17,13 @@ trap 'rm -rf "$TMP"' EXIT
 
 git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$TAG" "$REPO" "$TMP/sift-ios"
 
+# Swift Package Manager builds depend on the same sift-ios release. Bump it
+# first so a failure here leaves the vendored copy untouched.
+sed -i.bak -E "s#(sift-ios\.git\", exact: \")[^\"]+#\1${TAG#v}#" "$ROOT/Package.swift"
+rm "$ROOT/Package.swift.bak"
+grep -qF "sift-ios.git\", exact: \"${TAG#v}\"" "$ROOT/Package.swift" \
+  || { echo "Could not set sift-ios ${TAG#v} in Package.swift" >&2; exit 1; }
+
 rm -rf "$DEST/Sift"
 mkdir -p "$DEST/Sift"
 # Same source set as Sift.podspec: Sift/*.{h,m} and Sift/Vendor/*.{h,m}
@@ -27,11 +34,5 @@ if [ -d "$TMP/sift-ios/Sift/Vendor" ]; then
 fi
 cp "$TMP/sift-ios/LICENSE" "$TMP/sift-ios/PrivacyInfo.xcprivacy" "$DEST/"
 echo "$TAG" > "$DEST/VERSION"
-
-# Swift Package Manager builds depend on the same sift-ios release.
-sed -i.bak -E "s#(sift-ios\.git\", exact: \")[0-9.]+#\1${TAG#v}#" "$ROOT/Package.swift"
-rm "$ROOT/Package.swift.bak"
-grep -q "sift-ios.git\", exact: \"${TAG#v}\"" "$ROOT/Package.swift" \
-  || { echo "Could not set sift-ios ${TAG#v} in Package.swift" >&2; exit 1; }
 
 echo "Vendored sift-ios $TAG into ios/vendor/sift-ios"
