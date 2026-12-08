@@ -20,7 +20,7 @@ React Native wrapper for Sift [iOS](https://github.com/SiftScience/sift-ios) and
 
 ### iOS
 - **iOS**: 15.0 or higher
-- **CocoaPods**: Latest version recommended
+- **CocoaPods**: Latest version recommended. Swift Package Manager is supported on React Native 0.87 or higher, see below
 - **Sift iOS SDK**: included in the package (2.2.8), no separate install
 
 ### Android
@@ -62,6 +62,14 @@ pod 'Sift', :git => 'https://github.com/SiftScience/sift-ios.git', :tag => 'v2.2
 ```
 
 The CocoaPods trunk is read-only and stops at Sift 2.2.7, which does not build with Xcode 27. The git tag install takes the SDK straight from the sift-ios repository and does not use trunk; Sift 2.2.8 needs an iOS deployment target of 15.0 or higher. On older Xcode, `pod 'Sift', '>= 2.2.7'` resolves to 2.2.7 from trunk.
+
+### Swift Package Manager (React Native 0.87+)
+
+CocoaPods remains the default and is unchanged. React Native added Swift Package Manager integration as an experimental opt-in in 0.87. If your app uses it (for example after converting with `npx react-native spm add --deintegrate`, run in `ios/`), nothing else is needed: the package ships a `Package.swift` next to the podspec and React Native's SwiftPM autolinking picks it up, with no Podfile and no extra step.
+
+Under Swift Package Manager the Sift iOS SDK is resolved from the [sift-ios](https://github.com/SiftScience/sift-ios.git) package at the same version as the CocoaPods path (2.2.8), and the SDK privacy manifest is included. The iOS deployment target is 15.0 or higher in both cases.
+
+This was tested on React Native 0.88.2, Release and Debug builds. It was not tested on 0.87, and the integration itself is experimental in React Native. Expo apps should stay on CocoaPods for now.
 
 ### Android Setup
 

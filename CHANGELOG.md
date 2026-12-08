@@ -1,5 +1,10 @@
 # Change Log
 
+## [Unreleased]
+
+### Added
+- Swift Package Manager support for React Native 0.87 and higher. The package now ships `Package.swift` at its root, so apps that use React Native's SwiftPM integration (`npx react-native spm add --deintegrate`) pick it up without a Podfile or extra steps. The Sift iOS SDK comes from the `sift-ios` package at the same version as the CocoaPods path (2.2.8), and the SDK privacy manifest is included. Tested on React Native 0.88.2; the integration is experimental in React Native. CocoaPods is unchanged and remains the default, and Expo apps should stay on CocoaPods for now
+
 ## [2.0.0] - 2026-12-10
 
 ### Added
