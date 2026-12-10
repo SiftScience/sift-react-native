@@ -15,18 +15,18 @@ React Native wrapper for Sift [iOS](https://github.com/SiftScience/sift-ios) and
 ## Requirements
 
 - **Node.js**: 22.0.0 or higher
-- **React Native**: 0.60.0 or higher
-- **React**: 16.8.0 or higher
+- **React Native**: 0.76 or higher. 0.74 and 0.75 may work but are not tested
+- **React**: 18.2.0 or higher
 
 ### iOS
-- **iOS**: 13.4 or higher
+- **iOS**: 15.0 or higher
 - **CocoaPods**: Latest version recommended
-- **Sift iOS SDK**: a version that includes the manual screen label API ([sift-ios#167](https://github.com/SiftScience/sift-ios/pull/167)), required by `setPageName`
+- **Sift iOS SDK**: included in the package (2.2.8), no separate install
 
 ### Android
 - **Sift Android SDK**: 1.4.0 or higher, which has the manual screen name API required by `setPageName`
 - **Android SDK**: API level 24 (Android 7.0) or higher
-- **Kotlin**: 1.6.0 or higher
+- **Kotlin**: 1.9.24 or higher
 - **Java**: 8 or higher
 
 ## Installation
@@ -41,19 +41,27 @@ yarn add sift-react-native
 
 ### iOS Setup
 
-Add the Sift pod to your `ios/Podfile`:
-
-```ruby
-pod 'Sift'
-```
-
-Then install CocoaPods dependencies:
+No extra step. The package includes the Sift iOS SDK and compiles it as part of the `SiftReactNative` pod, so it works with and without `use_frameworks!`. Install the CocoaPods dependencies:
 
 ```bash
 cd ios
 pod install
 cd ..
 ```
+
+#### Upgrading from 1.x
+
+Remove the `pod 'Sift'` line from your `ios/Podfile`, make sure the iOS deployment target is 15.0 or higher, and run `pod install`. If the line stays, the build fails at link time with `duplicate symbol '_OBJC_CLASS_$_Sift'` errors, because the SDK is then linked twice.
+
+#### Staying on 1.x
+
+Version 1.x does not include the Sift iOS SDK; add the Sift pod to your `ios/Podfile` yourself. On Xcode 27 or newer, install it from its git tag:
+
+```ruby
+pod 'Sift', :git => 'https://github.com/SiftScience/sift-ios.git', :tag => 'v2.2.8'
+```
+
+The CocoaPods trunk is read-only and stops at Sift 2.2.7, which does not build with Xcode 27. The git tag install takes the SDK straight from the sift-ios repository and does not use trunk; Sift 2.2.8 needs an iOS deployment target of 15.0 or higher. On older Xcode, `pod 'Sift', '>= 2.2.7'` resolves to 2.2.7 from trunk.
 
 ### Android Setup
 
@@ -65,6 +73,7 @@ No additional setup required. The Android SDK will be automatically linked.
 
 ```typescript
 import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import SiftReactNative from 'sift-react-native';
 
 const App = () => {
@@ -74,7 +83,9 @@ const App = () => {
       'your-account-id',
       'your-beacon-key',
       false, // Allow location collection
-      'https://api3.siftscience.com/v3/accounts/%s/mobile_events'
+      Platform.OS === 'ios'
+        ? 'https://api3.siftscience.com/v3/accounts/%@/mobile_events'
+        : 'https://api3.siftscience.com/v3/accounts/%s/mobile_events'
     );
   }, []);
 
@@ -107,7 +118,7 @@ Initializes the Sift SDK with your credentials.
 - `accountId` (string): Your Sift account ID
 - `beaconKey` (string): Your Sift beacon key
 - `disallowLocationCollection` (boolean): Set to `true` to disable location collection
-- `serverUrlFormat` (string): Server URL format (default: `'https://api3.siftscience.com/v3/accounts/%s/mobile_events'`)
+- `serverUrlFormat` (string): Server URL format with a placeholder for the account ID. The placeholder differs by platform: `%@` on iOS, `%s` on Android, for example `'https://api3.siftscience.com/v3/accounts/%@/mobile_events'` on iOS. With `%s` on iOS the account ID in the URL is garbled. Pass an empty string to use the SDK's default URL
 
 ### setUserId(userId)
 
@@ -122,7 +133,7 @@ Clears the current user ID. Call this when a user logs out.
 
 ### upload()
 
-Manually uploads collected data to Sift. The SDK automatically uploads data periodically, but you can call this method to force an immediate upload.
+Asks the SDK to send collected data. It does not force an immediate upload. On iOS each queue is sent only when its upload policy allows it, for example app state events when more than 60 seconds have passed since that queue's last upload or more than 32 events are queued. On Android the call requests a collection, which is uploaded on the SDK's normal schedule. The SDK also uploads periodically on its own.
 
 ### setPageName(pageName)
 

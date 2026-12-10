@@ -3,10 +3,17 @@
 ## [Unreleased]
 
 ### Added
-- `setPageName(pageName)` to report the current screen name on both iOS and Android, restoring the API that was removed in 1.0.0 without a changelog entry. The name is attached to app state events, is kept across background and foreground, and each call requests one collection (app state plus device properties). Pass `null` or an empty string to clear it. Requires a Sift iOS SDK version that includes the manual screen label API (sift-ios#167)
+- `setPageName(pageName)` to report the current screen name on both iOS and Android, restoring the API that was removed in 1.0.0 without a changelog entry. The name is attached to app state events, is kept across background and foreground, and each call requests one collection (app state plus device properties). Pass `null` or an empty string to clear it
 
 ### Changed
 - Upgraded `sift-android` to version `1.4.0`, which adds the manual screen name API that `setPageName` now uses on Android, so clearing the name behaves the same on both platforms.
+- The Sift iOS SDK (2.2.8) now ships inside the package and is compiled as part of the `SiftReactNative` pod, so apps no longer add `pod 'Sift'` to their Podfile. CocoaPods trunk is read-only and its last Sift pod, 2.2.7, does not build with Xcode 27. The SDK's privacy manifest is included as the `SiftReactNativePrivacy` resource bundle.
+- **Migration:** remove the `pod 'Sift'` line from `ios/Podfile` and run `pod install`. Keeping it fails the build with duplicate symbol errors.
+- The minimum iOS version is now 15.0, as required by Sift iOS SDK 2.2.8.
+- The minimum supported React Native version is now 0.76 (0.74 and 0.75 may work but are not tested). The README previously said 0.60.
+
+### Fixed
+- The iOS module no longer fails to compile in apps without C++ modules (`use of '@import' when C++ modules are disabled`). The Sift SDK headers are now imported only from Objective-C, so no Podfile workaround is needed, with or without `use_frameworks!`.
 
 ## [1.0.0] - 2025-10-20
 

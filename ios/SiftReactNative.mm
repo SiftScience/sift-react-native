@@ -1,5 +1,5 @@
 #import "SiftReactNative.h"
-#import <Sift/Sift.h>
+#import "SiftSDKBridge.h"
 
 @implementation SiftReactNative
 
@@ -12,43 +12,37 @@ RCT_EXPORT_MODULE()
 
 RCT_EXPORT_METHOD(setSiftConfig:(NSString *)accountId beaconKey:(NSString *)beaconKey disallowCollectingLocationData:
 (BOOL)disallowCollectingLocationData serverUrlFormat:(NSString *)serverUrlFormat) {
-    Sift *sift = [Sift sharedInstance];
-    [sift setAccountId:accountId];
-    [sift setBeaconKey:beaconKey];
-    [sift setDisallowCollectingLocationData:disallowCollectingLocationData];
-    if ([serverUrlFormat length] > 0) {
-        [sift setServerUrlFormat:serverUrlFormat];
-    }
+    SiftSDKConfigure(accountId, beaconKey, disallowCollectingLocationData, serverUrlFormat);
     NSString *pageName;
     @synchronized (SiftReactNative.class) {
         sConfigured = YES;
         pageName = sPageName;
     }
-    [sift setScreenTitle:pageName];
+    SiftSDKSetScreenTitle(pageName);
     if (pageName) {
-        [sift collect];
+        SiftSDKCollect();
     }
-    [sift upload];
+    SiftSDKUpload();
 }
 
 RCT_EXPORT_METHOD(setUserId: (NSString *)userId) {
-    [[Sift sharedInstance] setUserId:userId];
+    SiftSDKSetUserId(userId);
 }
 
 RCT_EXPORT_METHOD(unsetUserId) {
-    [[Sift sharedInstance] unsetUserId];
+    SiftSDKUnsetUserId();
 }
 
 RCT_EXPORT_METHOD(upload) {
-    [[Sift sharedInstance] upload];
+    SiftSDKUpload();
 }
 
 RCT_EXPORT_METHOD(onHostPause) {
-    [[Sift sharedInstance] pause];
+    SiftSDKPause();
 }
 
 RCT_EXPORT_METHOD(onHostResume) {
-    [[Sift sharedInstance] resume];
+    SiftSDKResume();
 }
 
 RCT_EXPORT_METHOD(setPageName:(NSString *)pageName) {
@@ -65,9 +59,8 @@ RCT_EXPORT_METHOD(setPageName:(NSString *)pageName) {
         return;
     }
 
-    Sift *sift = [Sift sharedInstance];
-    [sift setScreenTitle:name];
-    [sift collect];
+    SiftSDKSetScreenTitle(name);
+    SiftSDKCollect();
 }
 
 
