@@ -44,8 +44,9 @@ let package = Package(
             exclude: ["vendor"],
             // sift-ios 2.2.8 declares its privacy manifest outside its target
             // directory, so SwiftPM drops it; ship the vendored copy instead.
-            // TODO: drop this copy once the pinned sift-ios release ships its own
-            // manifest under SwiftPM, or apps carry two identical Sift manifests.
+            // TODO: drop this copy once the pinned sift-ios release keeps the manifest
+            // in Sift/ (the sift-ios fix moves it there), or apps carry two identical
+            // Sift manifests.
             resources: [.copy("vendor/sift-ios/PrivacyInfo.xcprivacy")],
             // No public headers: React Native finds the module by class name.
             // ios/include (must exist) holds no headers, so the generated module map

@@ -17,6 +17,12 @@ trap 'rm -rf "$TMP"' EXIT
 
 git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$TAG" "$REPO" "$TMP/sift-ios"
 
+# Releases up to 2.2.8 keep the privacy manifest at the repository root; later
+# ones move it into Sift/ so SwiftPM bundles it with the Sift target.
+MANIFEST="$TMP/sift-ios/Sift/PrivacyInfo.xcprivacy"
+[ -f "$MANIFEST" ] || MANIFEST="$TMP/sift-ios/PrivacyInfo.xcprivacy"
+[ -f "$MANIFEST" ] || { echo "No PrivacyInfo.xcprivacy in sift-ios $TAG" >&2; exit 1; }
+
 # Swift Package Manager builds depend on the same sift-ios release. Bump it
 # first so a failure here leaves the vendored copy untouched.
 sed -i.bak -E "s#(sift-ios\.git\", exact: \")[^\"]+#\1${TAG#v}#" "$ROOT/Package.swift"
@@ -32,7 +38,7 @@ if [ -d "$TMP/sift-ios/Sift/Vendor" ]; then
   mkdir -p "$DEST/Sift/Vendor"
   cp "$TMP"/sift-ios/Sift/Vendor/*.h "$TMP"/sift-ios/Sift/Vendor/*.m "$DEST/Sift/Vendor/"
 fi
-cp "$TMP/sift-ios/LICENSE" "$TMP/sift-ios/PrivacyInfo.xcprivacy" "$DEST/"
+cp "$TMP/sift-ios/LICENSE" "$MANIFEST" "$DEST/"
 echo "$TAG" > "$DEST/VERSION"
 
 echo "Vendored sift-ios $TAG into ios/vendor/sift-ios"
