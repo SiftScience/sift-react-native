@@ -69,7 +69,7 @@ CocoaPods remains the default and is unchanged. React Native added Swift Package
 
 Under Swift Package Manager the Sift iOS SDK is resolved from the [sift-ios](https://github.com/SiftScience/sift-ios.git) package at the same version as the CocoaPods path (2.2.8), and the SDK privacy manifest is included. The iOS deployment target is 15.0 or higher in both cases.
 
-This was tested on React Native 0.88.2, Release and Debug builds. It was not tested on 0.87, and the integration itself is experimental in React Native. Expo apps should stay on CocoaPods for now.
+This was tested on React Native 0.87.1 and 0.88.2, Release and Debug builds. The integration itself is experimental in React Native. Expo apps should stay on CocoaPods for now.
 
 ### Android Setup
 
